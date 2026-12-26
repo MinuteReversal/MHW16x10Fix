@@ -114,10 +114,7 @@ void load_game_cryptbase(const std::filesystem::path& directory) {
 void load_chain(HMODULE self, const std::filesystem::path& directory,
                 const std::filesystem::path& configured_path,
                 bool forward_direct_input) {
-    struct CryptbaseOnExit {
-        const std::filesystem::path& directory;
-        ~CryptbaseOnExit() { load_game_cryptbase(directory); }
-    } cryptbase_on_exit{directory};
+    load_game_cryptbase(directory);
 
     auto requested = configured_path;
     if (requested == L"-" || requested == L"none") {

@@ -23,8 +23,8 @@ An empty `ChainLoad` still loads `dinput8_chain.dll` when that file is
 present. `ForwardDirectInput8Create` applies to that automatic file, except
 that a Stracker or ICE proxy never receives the forwarded call.
 
-MHW16x10Fix detects SharpPluginLoader's Windows or Linux package. On DX12 it
-then avoids installing its Present hook, because SharpPluginLoader also hooks
+MHW16x10Fix detects SharpPluginLoader's Windows or Linux package. It then
+avoids installing its Present hook, because SharpPluginLoader also hooks
 the presentation path. Instead, a lightweight startup monitor checks the
 game's requested aspect mode every 100 ms for up to 120 seconds and reapplies
 native mode only when necessary. The monitor then exits automatically.
@@ -87,7 +87,7 @@ not the correct bootstrap proxy for this setup.
 7. Start the game. A successful MHW16x10Fix log contains lines similar to:
 
    ```text
-   SharpPluginLoader detected; using the DX12 native-aspect worker instead of a Present hook
+   SharpPluginLoader detected; using the native-aspect worker instead of a Present hook
    Native aspect mode requested: active=1, requested 1 -> 0
    ```
 
