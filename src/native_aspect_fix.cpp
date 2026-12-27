@@ -1218,27 +1218,27 @@ bool install_native_aspect_fix(Logger& log, const Config& config) {
                   g_secondary_layout_width, g_secondary_layout_height);
     }
 
+    // The promotion hook lives inside the layout-trace installer, so it has
+    // to run when either feature is requested. Gating it on the trace flag
+    // alone would silently do nothing when only the override is enabled.
+    if (config.game_dx12 && (config.trace_completion_layout ||
+                             config.promote_widescreen_textures)) {
+        install_dx12_layout_trace(log, config);
+    }
+    if (is_sharp_plugin_loader_active()) {
+        log.write(L"SharpPluginLoader detected; using the "
+                  L"native-aspect worker instead of a Present hook");
+        const auto thread = CreateThread(
+            nullptr, 0, native_aspect_worker, nullptr, 0, nullptr);
+        if (!thread) {
+            log.write(L"Native aspect worker creation failed: {}",
+                      GetLastError());
+            return false;
+        }
+        CloseHandle(thread);
+        return true;
+    }
     if (config.game_dx12) {
-        // The promotion hook lives inside the layout-trace installer, so it has
-        // to run when either feature is requested. Gating it on the trace flag
-        // alone would silently do nothing when only the override is enabled.
-        if (config.trace_completion_layout ||
-            config.promote_widescreen_textures) {
-            install_dx12_layout_trace(log, config);
-        }
-        if (is_sharp_plugin_loader_active()) {
-            log.write(L"SharpPluginLoader detected; using the DX12 "
-                      L"native-aspect worker instead of a Present hook");
-            const auto thread = CreateThread(
-                nullptr, 0, native_aspect_worker, nullptr, 0, nullptr);
-            if (!thread) {
-                log.write(L"Native aspect worker creation failed: {}",
-                          GetLastError());
-                return false;
-            }
-            CloseHandle(thread);
-            return true;
-        }
         return install_dx12_swapchain_capture(log);
     }
 
